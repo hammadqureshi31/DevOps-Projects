@@ -1,9 +1,17 @@
-FROM maven:3.9-amazoncorretto-21 AS build
+FROM maven:3.8.8-eclipse-temurin-8 AS build
+
 WORKDIR /app
+
 COPY . .
+
 RUN mvn clean package -DskipTests
 
-FROM tomcat:10.1-jdk21
+FROM tomcat:9.0-jdk8-temurin
+
 RUN rm -rf /usr/local/tomcat/webapps/ROOT
-COPY --from=build /app/target/*.war /usr/local/tomcat/webapps/ROOT.war
+
+COPY --from=build /app/webapp/target/webapp.war /usr/local/tomcat/webapps/ROOT.war
+
 EXPOSE 8080
+
+CMD ["catalina.sh", "run"]
